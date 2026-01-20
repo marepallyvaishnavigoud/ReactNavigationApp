@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>React Navigation App</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            color: white;
+        }
+        
+        .login-screen {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .main-screen {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding-bottom: 80px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .login-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.3);
+        }
+        
+        .tab-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .tab-btn {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(45deg, #ff9a9e, #fecfef);
+            transform: scale(1.1);
+        }
+        
+        .tab-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+        
+        .content {
+            text-align: center;
+            max-width: 400px;
+            padding: 2rem;
+        }
+        
+        .welcome-text {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script>
+        const { useState } = React;
+        
+        function LoginScreen({ onNavigate }) {
+            return React.createElement('div', { 
+                className: 'screen login-screen'
+            }, 
+                React.createElement('div', { className: 'content' }, [
+                    React.createElement('h1', { key: 'title' }, '🔐 Welcome'),
+                    React.createElement('p', { key: 'subtitle', className: 'welcome-text' }, 'Please login to continue'),
+                    React.createElement('button', { 
+                        key: 'btn',
+                        className: 'login-btn',
+                        onClick: () => onNavigate('main')
+                    }, '🚀 Enter App')
+                ])
+            );
+        }
+        
+        function HomeScreen({ onNavigate, currentTab }) {
+            return React.createElement('div', { 
+                className: 'screen main-screen'
+            }, [
+                React.createElement('div', { key: 'content', className: 'content' }, [
+                    React.createElement('h1', { key: 'title' }, '🏠 Home'),
+                    React.createElement('p', { key: 'subtitle', className: 'welcome-text' }, 'Welcome to your dashboard!')
+                ]),
+                React.createElement('div', { key: 'tabs', className: 'tab-container' }, [
+                    React.createElement('button', { 
+                        key: 'home',
+                        className: `tab-btn ${currentTab === 'home' ? 'active' : ''}`,
+                        onClick: () => onNavigate('home')
+                    }, '🏠 Home'),
+                    React.createElement('button', { 
+                        key: 'profile',
+                        className: `tab-btn ${currentTab === 'profile' ? 'active' : ''}`,
+                        onClick: () => onNavigate('profile')
+                    }, '👤 Profile')
+                ])
+            ]);
+        }
+        
+        function ProfileScreen({ onNavigate, currentTab }) {
+            return React.createElement('div', { 
+                className: 'screen main-screen'
+            }, [
+                React.createElement('div', { key: 'content', className: 'content' }, [
+                    React.createElement('h1', { key: 'title' }, '👤 Profile'),
+                    React.createElement('p', { key: 'subtitle', className: 'welcome-text' }, 'Manage your account settings')
+                ]),
+                React.createElement('div', { key: 'tabs', className: 'tab-container' }, [
+                    React.createElement('button', { 
+                        key: 'home',
+                        className: `tab-btn ${currentTab === 'home' ? 'active' : ''}`,
+                        onClick: () => onNavigate('home')
+                    }, '🏠 Home'),
+                    React.createElement('button', { 
+                        key: 'profile',
+                        className: `tab-btn ${currentTab === 'profile' ? 'active' : ''}`,
+                        onClick: () => onNavigate('profile')
+                    }, '👤 Profile')
+                ])
+            ]);
+        }
+        
+        function App() {
+            const [currentScreen, setCurrentScreen] = useState('login');
+            
+            const navigate = (screen) => {
+                setCurrentScreen(screen);
+            };
+            
+            if (currentScreen === 'login') {
+                return React.createElement(LoginScreen, { onNavigate: navigate });
+            } else if (currentScreen === 'home' || currentScreen === 'main') {
+                return React.createElement(HomeScreen, { onNavigate: navigate, currentTab: 'home' });
+            } else if (currentScreen === 'profile') {
+                return React.createElement(ProfileScreen, { onNavigate: navigate, currentTab: 'profile' });
+            }
+        }
+        
+        ReactDOM.render(React.createElement(App), document.getElementById('root'));
+    </script>
+</body>
+</html>
